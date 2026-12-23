@@ -1,25 +1,3 @@
-
-                info("Version 1.0 Prototype")
-
-                spinner(listOf("English", "Hindi"))
-
-                check("Notifications")
-                check("Check updates automatically")
-
-                actionButton("About NEXORA") {
-                    message("NEXORA Launcher - Minecraft Java Launcher")
-                }
-            }
-        }
-    }
-
-    private fun spinner(items: List<String>) {
-        val spinner = Spinner(this)
-        val adapter = ArrayAdapter(
-            this,
-            android.R.layout.simple_spinner_dropdown_item,
-            items
-        )
 package com.nexora.launcher
 
 import android.app.Activity
@@ -33,66 +11,58 @@ import android.widget.*
 class MainActivity : Activity() {
 
     private val bg = Color.rgb(10, 8, 16)
-    private val card = Color.rgb(23, 19, 32)
+    private val panel = Color.rgb(25, 20, 35)
     private val purple = Color.rgb(160, 105, 255)
     private val white = Color.WHITE
-    private var accent = Color.rgb(160, 105, 255)
 
     private lateinit var content: LinearLayout
-    private lateinit var tabs: LinearLayout
-
-    private var currentPage = "GENERAL"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        buildInterface()
+        createUI()
     }
 
-    private fun dp(value: Int): Int =
-        (value * resources.displayMetrics.density).toInt()
+    private fun dp(value: Int): Int {
+        return (value * resources.displayMetrics.density).toInt()
+    }
 
-    private fun background(color: Int, radius: Int = 12): GradientDrawable {
+    private fun makeCard(): GradientDrawable {
         return GradientDrawable().apply {
-            setColor(color)
-            cornerRadius = dp(radius).toFloat()
+            setColor(panel)
+            cornerRadius = dp(10).toFloat()
         }
     }
 
-    private fun text(
-        value: String,
-        size: Float,
-        color: Int,
-        bold: Boolean = false
-    ): TextView {
-        return TextView(this).apply {
-            text = value
-            textSize = size
-            setTextColor(color)
-            if (bold) typeface = Typeface.DEFAULT_BOLD
-        }
-    }
-
-    private fun buildInterface() {
+    private fun createUI() {
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(bg)
         }
 
-        // TOP HEADER
+        // HEADER
 
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(14), dp(12), dp(12), dp(12))
-            setBackgroundColor(Color.rgb(17, 13, 24))
+            setPadding(dp(15), dp(15), dp(15), dp(15))
         }
 
-        val logo = text("NEXORA", 21f, purple, true)
-        header.addView(logo)
+        val logo = TextView(this).apply {
+            text = "NEXORA"
+            textSize = 23f
+            setTextColor(purple)
+            typeface = Typeface.DEFAULT_BOLD
+        }
 
-        val subtitle = text("  /  LAUNCHER", 10f, white, true)
-        header.addView(subtitle)
+        header.addView(logo)
+        header.addView(
+            TextView(this).apply {
+                text = "  /  MINECRAFT LAUNCHER"
+                textSize = 10f
+                setTextColor(white)
+            }
+        )
 
         root.addView(header)
 
@@ -102,16 +72,16 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
         }
 
-        // LEFT SIDEBAR
+        // SIDEBAR
 
         val sidebar = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
-            setPadding(dp(5), dp(12), dp(5), dp(8))
-            setBackgroundColor(Color.rgb(39, 27, 56))
+            setPadding(dp(4), dp(12), dp(4), dp(10))
+            setBackgroundColor(Color.rgb(45, 30, 65))
         }
 
-        val icons = listOf(
+        val menu = listOf(
             "⚡" to "HOME",
             "▶" to "VERSIONS",
             "▣" to "MODS",
@@ -120,20 +90,22 @@ class MainActivity : Activity() {
             "⚙" to "SETTINGS"
         )
 
-        icons.forEach { item ->
-            val button = TextView(this).apply {
+        menu.forEach { item ->
+
+            val icon = TextView(this).apply {
                 text = item.first
-                textSize = 22f
+                textSize = 21f
                 gravity = Gravity.CENTER
                 setTextColor(white)
-                setPadding(0, dp(13), 0, dp(13))
+                setPadding(0, dp(12), 0, dp(12))
+
                 setOnClickListener {
                     if (item.second == "SETTINGS") {
                         showPage("GENERAL")
                     } else {
                         Toast.makeText(
                             this@MainActivity,
-                            "${item.second} section coming soon",
+                            "${item.second} coming soon",
                             Toast.LENGTH_SHORT
                         ).show()
                     }
@@ -141,25 +113,35 @@ class MainActivity : Activity() {
             }
 
             sidebar.addView(
-                button,
-                LinearLayout.LayoutParams(
-                    dp(43), dp(53)
-                )
+                icon,
+                LinearLayout.LayoutParams(dp(42), dp(52))
             )
         }
 
         main.addView(sidebar)
 
-        // RIGHT CONTENT
+        // CONTENT AREA
 
         val right = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(10), dp(12), dp(10), dp(10))
         }
 
-        right.addView(text("SETTINGS", 20f, white, true))
         right.addView(
-            text("Customize your launcher experience", 11f, purple)
+            TextView(this).apply {
+                text = "SETTINGS"
+                textSize = 21f
+                setTextColor(white)
+                typeface = Typeface.DEFAULT_BOLD
+            }
+        )
+
+        right.addView(
+            TextView(this).apply {
+                text = "Customize your launcher"
+                textSize = 11f
+                setTextColor(purple)
+            }
         )
 
         // TABS
@@ -168,33 +150,42 @@ class MainActivity : Activity() {
             isHorizontalScrollBarEnabled = false
         }
 
-        tabs = LinearLayout(this).apply {
+        val tabLayout = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
         }
 
-        listOf("GENERAL", "BACKGROUND", "ADVANCED", "DEBUG").forEach {
+        listOf(
+            "GENERAL",
+            "BACKGROUND",
+            "ADVANCED",
+            "DEBUG"
+        ).forEach { page ->
+
             val tab = TextView(this).apply {
-                text = it
+                text = page
                 textSize = 10f
                 setTextColor(white)
                 gravity = Gravity.CENTER
-                setPadding(dp(12), dp(12), dp(12), dp(12))
-                setOnClickListener { showPage(it) }
+                setPadding(dp(12), dp(15), dp(12), dp(15))
+
+                setOnClickListener {
+                    showPage(page)
+                }
             }
 
-            tabs.addView(tab)
+            tabLayout.addView(tab)
         }
 
-        tabScroll.addView(tabs)
+        tabScroll.addView(tabLayout)
         right.addView(tabScroll)
 
-        // PAGE CONTENT
+        // SCROLL CONTENT
 
         val scroll = ScrollView(this)
 
         content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(0, dp(12), 0, dp(15))
+            setPadding(0, dp(10), 0, dp(15))
         }
 
         scroll.addView(content)
@@ -221,98 +212,109 @@ class MainActivity : Activity() {
         showPage("GENERAL")
     }
 
-    private fun section(title: String, description: String = "") {
+    private fun addSection(title: String, description: String = "") {
 
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(10), dp(12), dp(10), dp(12))
         }
 
-        box.addView(text(title, 14f, purple, true))
+        box.addView(
+            TextView(this).apply {
+                text = title
+                textSize = 14f
+                setTextColor(purple)
+                typeface = Typeface.DEFAULT_BOLD
+            }
+        )
 
         if (description.isNotEmpty()) {
-            box.addView(text(description, 11f, white))
+            box.addView(
+                TextView(this).apply {
+                    text = description
+                    textSize = 11f
+                    setTextColor(white)
+                }
+            )
         }
 
         content.addView(box)
     }
 
-    private fun settingSwitch(label: String, checked: Boolean = false) {
+    private fun addSwitch(label: String, enabled: Boolean = false) {
 
-        val sw = Switch(this).apply {
+        val toggle = Switch(this).apply {
             text = label
             textSize = 12f
             setTextColor(white)
-            isChecked = checked
-            buttonTintList = null
+            isChecked = enabled
         }
 
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(10), dp(5), dp(8), dp(5))
-            background = background(card, 10)
+            background = makeCard()
         }
 
-        box.addView(sw)
+        box.addView(toggle)
 
-        val params = LinearLayout.LayoutParams(
-            -1, -2
-        ).apply {
-            bottomMargin = dp(7)
-        }
+        val params = LinearLayout.LayoutParams(-1, -2)
+        params.bottomMargin = dp(7)
 
         content.addView(box, params)
     }
 
-    private fun selector(title: String, options: List<String>) {
+    private fun addSpinner(title: String, options: List<String>) {
 
-        section(title)
+        addSection(title)
 
         val spinner = Spinner(this)
 
-        spinner.adapter = ArrayAdapter(
+        val adapter = ArrayAdapter(
             this,
-            android.R.layout.simple_spinner_dropdown_item,
+            android.R.layout.simple_spinner_item,
             options
         )
 
+        adapter.setDropDownViewResource(
+            android.R.layout.simple_spinner_dropdown_item
+        )
+
+        spinner.adapter = adapter
         content.addView(spinner)
     }
 
     private fun showPage(page: String) {
 
-        currentPage = page
         content.removeAllViews()
 
         when (page) {
 
             "GENERAL" -> {
 
-                section("🌐 LANGUAGE", "Choose the display language")
+                addSection(
+                    "LANGUAGE",
+                    "Choose the display language"
+                )
 
-                selector(
+                addSpinner(
                     "Display Language",
                     listOf("English", "Hindi")
                 )
 
-                section(
-                    "🎨 ACCENT COLOR",
+                addSection(
+                    "ACCENT COLOR",
                     "Choose your preferred launcher color"
                 )
 
                 val colors = listOf(
-                    Color.rgb(0, 190, 230),
-                    Color.rgb(65, 135, 255),
+                    Color.CYAN,
+                    Color.BLUE,
                     Color.rgb(145, 90, 255),
-                    Color.rgb(190, 90, 255),
-                    Color.rgb(235, 65, 150),
-                    Color.rgb(0, 190, 140),
-                    Color.rgb(0, 140, 110),
-                    Color.rgb(0, 180, 170),
-                    Color.rgb(255, 130, 30),
-                    Color.rgb(255, 180, 20),
-                    Color.rgb(235, 60, 65),
-                    Color.rgb(90, 100, 240)
+                    Color.MAGENTA,
+                    Color.GREEN,
+                    Color.YELLOW,
+                    Color.RED
                 )
 
                 val palette = LinearLayout(this).apply {
@@ -321,104 +323,110 @@ class MainActivity : Activity() {
 
                 colors.forEach { color ->
 
-                    val swatch = TextView(this).apply {
-                        background = background(color, 8)
+                    val colorBox = TextView(this).apply {
+                        background = GradientDrawable().apply {
+                            setColor(color)
+                            cornerRadius = dp(7).toFloat()
+                        }
+
                         setOnClickListener {
-                            accent = color
                             Toast.makeText(
                                 this@MainActivity,
-                                "Accent color selected",
+                                "Color selected",
                                 Toast.LENGTH_SHORT
                             ).show()
                         }
                     }
 
                     val params = LinearLayout.LayoutParams(
-                        dp(29), dp(29)
-                    ).apply {
-                        marginEnd = dp(6)
-                    }
+                        dp(32), dp(32)
+                    )
 
-                    palette.addView(swatch, params)
+                    params.marginEnd = dp(7)
+                    palette.addView(colorBox, params)
                 }
 
-                val paletteScroll = HorizontalScrollView(this)
-                paletteScroll.addView(palette)
-                content.addView(paletteScroll)
+                val colorScroll = HorizontalScrollView(this)
+                colorScroll.addView(palette)
+                content.addView(colorScroll)
 
-                section("⚙ LAUNCHER OPTIONS")
+                addSection("LAUNCHER OPTIONS")
 
-                settingSwitch("Auto Updates", true)
-                settingSwitch("Beta Updates")
-                settingSwitch("Open Logs After Starting")
-                settingSwitch("Analytics")
-                settingSwitch("Discord Presence")
-                settingSwitch("Experimental Mode")
-                settingSwitch("Hide Window on Launch")
+                addSwitch("Auto Updates", true)
+                addSwitch("Beta Updates")
+                addSwitch("Open Logs After Starting", true)
+                addSwitch("Analytics")
+                addSwitch("Discord Presence")
+                addSwitch("Experimental Mode")
             }
 
             "BACKGROUND" -> {
 
-                section("BACKGROUND SETTINGS")
+                addSection("BACKGROUND SETTINGS")
 
-                selector(
+                addSpinner(
                     "Background Style",
                     listOf("Default", "Solid Color", "Custom Image")
                 )
 
-                settingSwitch("Animated Background")
-                settingSwitch("Background Effects")
-                settingSwitch("Blur Effects")
+                addSwitch("Animated Background")
+                addSwitch("Background Effects")
+                addSwitch("Blur Effects")
 
-                section(
+                addSection(
                     "CUSTOM BACKGROUND",
-                    "Custom background image support will be added later."
+                    "Custom background support coming soon"
                 )
             }
 
             "ADVANCED" -> {
 
-                section("ADVANCED SETTINGS")
+                addSection("ADVANCED SETTINGS")
 
-                selector(
+                addSpinner(
                     "Performance Profile",
                     listOf("Balanced", "Performance", "Quality")
                 )
 
-                selector(
+                addSpinner(
                     "RAM Allocation",
-                    listOf("Automatic", "1024 MB", "2048 MB", "3072 MB", "4096 MB")
+                    listOf(
+                        "Automatic",
+                        "1024 MB",
+                        "2048 MB",
+                        "3072 MB",
+                        "4096 MB"
+                    )
                 )
 
-                selector(
+                addSpinner(
                     "FPS Limit",
-                    listOf("30 FPS", "60 FPS", "90 FPS", "120 FPS", "Unlimited")
+                    listOf(
+                        "30 FPS",
+                        "60 FPS",
+                        "90 FPS",
+                        "120 FPS",
+                        "Unlimited"
+                    )
                 )
 
-                settingSwitch("Show FPS")
-                settingSwitch("VSync")
-                settingSwitch("Advanced Logging")
+                addSwitch("Show FPS")
+                addSwitch("VSync")
             }
 
             "DEBUG" -> {
 
-                section("DEBUG SETTINGS")
+                addSection("DEBUG SETTINGS")
 
-                settingSwitch("Debug Mode")
-                settingSwitch("Detailed Logs")
-                settingSwitch("Crash Reports")
+                addSwitch("Debug Mode")
+                addSwitch("Detailed Logs")
+                addSwitch("Crash Reports")
 
-                section(
-                    "LOG DIRECTORY",
-                    "Log folder management will be added later."
-                )
-
-                section(
-                    "ABOUT",
+                addSection(
+                    "ABOUT NEXORA",
                     "NEXORA Launcher\nVersion 1.0 Prototype"
                 )
             }
         }
     }
-}
 }
